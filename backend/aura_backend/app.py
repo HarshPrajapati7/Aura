@@ -1014,11 +1014,15 @@ if FRONTEND_DIST_DIR.exists():
 
     @app.get("/aura_trace_forensics_dashboard.html", include_in_schema=False)
     def serve_user_dashboard():
-        """Serve the dashboard document supplied by the project owner."""
-        dashboard_source = Path(r"C:\Users\harsh\Downloads\aura_trace_forensics_dashboard.html")
-        if not dashboard_source.is_file():
-            raise HTTPException(status_code=404, detail="Supplied dashboard file is unavailable")
-        return FileResponse(str(dashboard_source), media_type="text/html")
+        """Serve the bundled forensics dashboard (portable across any machine)."""
+        candidates = [
+            FRONTEND_DIST_DIR / "aura_trace_forensics_dashboard.html",
+            FRONTEND_DIST_DIR.parent / "public" / "aura_trace_forensics_dashboard.html",
+        ]
+        for path in candidates:
+            if path.is_file():
+                return FileResponse(str(path), media_type="text/html")
+        raise HTTPException(status_code=404, detail="Dashboard HTML file is unavailable")
 
     @app.get("/{full_path:path}")
     def serve_spa(full_path: str):
